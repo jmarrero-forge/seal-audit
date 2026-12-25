@@ -42,3 +42,10 @@ missing_debug_implementations = "warn"
 [lints.clippy]
 dbg_macro = "deny"
 todo = "deny"
+
+# Boots VMs, so it only runs when asked for: just vm-test
+[[test]]
+name = "vm"
+path = "tests/vm/main.rs"
+harness = false
+test = false

@@ -1,0 +1,20 @@
+[
+  {
+    "type": "file",
+    "digest": "sha512-12:577128d9f1eeadd33c04a10b17ad5a039c4760457fcb7a5ceee40cf4cd8802b8d8cfdff130e59e7f7dc52dc82304f9c10019a07c75c41e75fc0d2543c25feffc",
+    "owner": "vm test",
+    "reason": "tests/vm/job.sh"
+  },
+  {
+    "type": "unit",
+    "unit": "inline-demo.service",
+    "owner": "vm test",
+    "reason": "inline code of an image unit"
+  },
+  {
+    "type": "unit",
+    "unit": "inline-demo@x.service",
+    "owner": "vm test",
+    "reason": "inline code of an instance that the image has a unit file for"
+  }
+]

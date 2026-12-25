@@ -1,0 +1,37 @@
+# Add seal-audit to a sealed bootc test image and seal the result again.
+#
+# The base is what `just build-sealed` in the bootc repository makes. It has
+# bootc's own sealing scripts in /usr/bin.
+ARG base=localhost/bootc
+
+FROM ${base} AS kernel
+RUN kver=$(ls /usr/lib/modules) && \
+    bootc internals uki extract /boot/EFI/Linux/$kver.efi /boot
+
+FROM ${base} AS rootfs
+ARG allow_list=none
+COPY --from=seal-audit /seal-audit /usr/bin/seal-audit
+COPY inline-demo.service inline-demo@x.service /usr/lib/systemd/system/
+COPY --chmod=755 image-job.sh /usr/libexec/image-job.sh
+COPY allow-${allow_list}.json /usr/lib/seal-audit/allow.json
+RUN if [ ${allow_list} = none ]; then rm -r /usr/lib/seal-audit; fi; \
+    rm -rf /boot/EFI/Linux/*.efi
+
+FROM ${base} AS tools
+RUN /usr/bin/initialize-sealing-tools
+
+FROM tools AS uki
+ARG seal_state=sealed
+ARG missing_verity=""
+COPY --from=secureboot db.crt /usr/lib/seal-audit-test/db.crt
+RUN --network=none --mount=type=tmpfs,target=/run --mount=type=tmpfs,target=/tmp \
+    --mount=type=secret,id=secureboot_key --mount=type=secret,id=secureboot_cert \
+    --mount=type=bind,from=kernel,src=/,target=/run/kernel \
+    --mount=type=bind,from=rootfs,src=/,target=/run/target \
+    /usr/bin/seal-uki --target /run/target --output /out --secrets /run/secrets \
+        --kernel-dir /run/kernel/boot/$(ls /usr/lib/modules) \
+        --seal-state ${seal_state} --erofs-version v1 ${missing_verity}
+
+FROM rootfs
+RUN --network=none --mount=type=bind,from=uki,src=/,target=/run/uki \
+    /usr/bin/finalize-uki /run/uki/out $(ls /usr/lib/modules)
