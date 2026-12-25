@@ -1,0 +1,44 @@
+[package]
+name = "seal-audit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "Report running code and system state that did not come from the booted sealed bootc image"
+repository = "https://github.com/jmarrero-forge/seal-audit"
+publish = false
+
+# Everything here joins the trusted base of the images that ship the tool, so
+# keep the list short. Cargo.lock pins the exact versions.
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+# Not a stable API: pin exactly and update on purpose.
+composefs = { version = "=0.10.1", default-features = false }
+rustix = { version = "1.1", features = ["fs", "mount", "process"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+# Build OpenSSL (a composefs dependency) from source, for the static binary.
+vendored-openssl = ["dep:openssl"]
+
+[dependencies.openssl]
+version = "0.10"
+optional = true
+features = ["vendored"]
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
