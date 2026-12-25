@@ -1,0 +1,6 @@
+[Unit]
+Description=Run inline Python code as an instance, for the seal-audit VM test
+
+[Service]
+Slice=system.slice
+ExecStart=/usr/bin/python3 -c "import time; time.sleep(1000002)"

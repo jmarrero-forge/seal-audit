@@ -1,0 +1,5 @@
+[Unit]
+Description=Run inline Python code, for the seal-audit VM test
+
+[Service]
+ExecStart=/usr/bin/python3 -c "import time; time.sleep(1000000)"
