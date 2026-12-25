@@ -3,6 +3,7 @@
 
 mod allowlist;
 mod backend;
+mod classify;
 mod collect;
 mod digest;
 mod hash;
